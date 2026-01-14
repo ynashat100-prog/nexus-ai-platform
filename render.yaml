@@ -1,0 +1,32 @@
+services:
+  # Backend API Service
+  - type: web
+    name: nexus-ai-backend
+    runtime: python
+    buildCommand: cd backend && pip install -r requirements.txt
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DATABASE_PATH
+        value: /opt/render/project/data/chat_platform.db
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+    disk:
+      name: nexus-data
+      mountPath: /opt/render/project/data
+      sizeGB: 1
+
+  # Frontend Service (Static Site)
+  - type: web
+    name: nexus-ai-frontend
+    runtime: node
+    buildCommand: cd frontend && npm install && npm run build
+    startCommand: cd frontend && npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
+      - key: NEXT_PUBLIC_API_URL
+        value: https://nexus-ai-backend.onrender.com

@@ -84,37 +84,11 @@ class ApiClient {
     return response.data;
   }
 
-  async *chatCompletionStream(request: ChatCompletionRequest): AsyncGenerator<string> {
+  async chatCompletionStream(request: ChatCompletionRequest): Promise<ReadableStream> {
     const response = await this.client.post('/v1/chat/completions', request, {
       responseType: 'stream',
     });
-
-    const stream = response.data;
-    const decoder = new TextDecoder();
-
-    return new Promise((resolve, reject) => {
-      stream.on('data', (chunk: Buffer) => {
-        const lines = decoder.decode(chunk).split('\n');
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const data = line.slice(6);
-            if (data === '[DONE]') {
-              resolve();
-              return;
-            }
-            try {
-              const parsed = JSON.parse(data);
-              yield parsed;
-            } catch {
-              // Ignore parse errors
-            }
-          }
-        }
-      });
-
-      stream.on('error', reject);
-      stream.on('end', () => resolve());
-    });
+    return response.data;
   }
 
   // ============ API Keys ============
