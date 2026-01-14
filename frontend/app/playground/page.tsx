@@ -4,6 +4,8 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { api } from '@/lib/api';
 import { ChatMessage, ModelInfo, StreamChunk } from '@/lib/types';
 
+export const dynamic = 'force-dynamic';
+
 export default function PlaygroundPage() {
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [selectedModel, setSelectedModel] = useState('');
@@ -30,6 +32,7 @@ export default function PlaygroundPage() {
 
   const loadModels = async () => {
     try {
+      if (typeof window === 'undefined') return;
       const storedKey = localStorage.getItem('nexus_api_key');
       if (!storedKey) {
         return;
